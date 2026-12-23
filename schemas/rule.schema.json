@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/vlad-dostavalov/norma-rules/schemas/rule.v1.schema.json",
+  "title": "Norma Declarative Design Rule",
+  "description": "Single source of truth for a design system rule: human-readable, agent-readable, conflict-checkable, and executable over UI IR.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "kind", "status", "severity", "scope", "then", "why"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]+-(FORBID|COMP|SEL|STATE|COPY)-[0-9]{3}$"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Logical rule domain (auto-stamped from domains/<domain>.json).",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "title": { "type": "string", "minLength": 5 },
+    "kind": { "enum": ["forbid", "composition", "selection", "state", "copy"] },
+    "status": { "enum": ["draft", "candidate", "approved", "deprecated"] },
+    "severity": { "enum": ["error", "warning", "guidance"] },
+    "surfaces": {
+      "type": "array",
+      "items": { "enum": ["figma", "vue", "html"] },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "surfaceOverrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "figma": { "enum": ["error", "warning", "guidance", "off"] },
+        "vue": { "enum": ["error", "warning", "guidance", "off"] },
+        "html": { "enum": ["error", "warning", "guidance", "off"] }
+      }
+    },
+    "legacyIds": {
+      "type": "object",
+      "description": "Optional legacy auditor slugs per surface during migration to canonical rule IDs.",
+      "additionalProperties": false,
+      "properties": {
+        "figma": { "type": "string" },
+        "vue": { "type": "string" },
+        "html": { "type": "string" }
+      }
+    },
+    "priority": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 100 },
+    "overrides": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Z0-9]+-(FORBID|COMP|SEL|STATE|COPY)-[0-9]{3}$" },
+      "uniqueItems": true
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "components": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "slots": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$" },
+          "uniqueItems": true
+        },
+        "patterns": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "when": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contexts": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            ]
+          }
+        },
+        "cardinality": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["metric"],
+          "properties": {
+            "metric": { "type": "string" },
+            "min": { "type": "number" },
+            "max": { "type": "number" }
+          }
+        },
+        "componentProp": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+        },
+        "trigger": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "component": { "type": "string" },
+            "icon": { "type": "string" }
+          }
+        },
+        "note": { "type": "string" }
+      }
+    },
+    "then": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "guidance"],
+      "properties": {
+        "action": {
+          "enum": ["forbid", "use", "prefer", "limit", "require", "allow"]
+        },
+        "target": { "type": "string" },
+        "instead": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          ]
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+        },
+        "forbidProps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "limit": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "component": { "type": "string" },
+            "propMatch": { "type": "object" },
+            "min": { "type": "integer", "minimum": 0 },
+            "max": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "allowTargets": { "type": "array", "items": { "type": "string" } },
+        "forbidTargets": { "type": "array", "items": { "type": "string" } },
+        "guidance": { "type": "string", "minLength": 10 }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["type"],
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "component"],
+          "properties": {
+            "type": { "const": "forbid_component" },
+            "component": { "type": "string" },
+            "propMatch": { "type": "object" },
+            "unlessPropMatch": { "type": "object" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "slot", "match"],
+          "properties": {
+            "type": { "const": "slot_limit" },
+            "slot": { "type": "string" },
+            "match": {
+              "type": "object",
+              "required": ["component"],
+              "properties": {
+                "component": { "type": "string" },
+                "propMatch": { "type": "object" }
+              }
+            },
+            "min": { "type": "integer", "minimum": 0 },
+            "max": { "type": "integer", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "slot", "whenChild", "requireProps"],
+          "properties": {
+            "type": { "const": "slot_child_constraint" },
+            "slot": { "type": "string" },
+            "whenChild": {
+              "type": "object",
+              "required": ["component"],
+              "properties": {
+                "component": { "type": "string" },
+                "propMatch": { "type": "object" },
+                "actionRole": { "type": "string" }
+              }
+            },
+            "requireProps": { "type": "object" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "component"],
+          "properties": {
+            "type": { "const": "require_prop" },
+            "component": { "type": "string" },
+            "whenProp": { "type": "object" },
+            "require": { "type": "object" },
+            "forbidProps": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "trigger"],
+          "properties": {
+            "type": { "const": "interaction_target" },
+            "trigger": {
+              "type": "object",
+              "properties": {
+                "component": { "type": "string" },
+                "icon": { "type": "string" }
+              }
+            },
+            "allowTargets": { "type": "array", "items": { "type": "string" } },
+            "forbidTargets": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "asset"],
+          "properties": {
+            "type": { "const": "forbid_raw_asset" },
+            "asset": {
+              "enum": [
+                "color_hex",
+                "icon_char",
+                "generic_layer_name",
+                "double_opacity",
+                "custom_fixed_overlay",
+                "hidden_layer",
+                "detached_component",
+                "button_missing_type"
+              ]
+            },
+            "whenAuditMode": { "enum": ["flow", "component"] },
+            "modeSeverity": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flow": { "enum": ["error", "warning", "guidance"] },
+                "component": { "enum": ["error", "warning", "guidance"] }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "why": { "type": "string", "minLength": 10 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "doc": { "type": "string" },
+        "decision": { "type": "string" },
+        "figmaNode": { "type": "string" }
+      }
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "valid": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "note": { "type": "string" },
+              "uiIr": { "type": "object" }
+            }
+          }
+        },
+        "invalid": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "note": { "type": "string" },
+              "uiIr": { "type": "object" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

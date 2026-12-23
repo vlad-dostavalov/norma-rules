@@ -1,0 +1,111 @@
+[
+  {
+    "id": "ACME-COMP-001",
+    "title": "At most one primary Button in PageHeader.actions",
+    "kind": "composition",
+    "status": "approved",
+    "severity": "error",
+    "surfaces": ["figma", "vue", "html"],
+    "scope": {
+      "components": ["PageHeader", "Button"],
+      "slots": ["PageHeader.actions"],
+      "patterns": ["detail-screen", "approval-screen"]
+    },
+    "when": {
+      "contexts": { "actionRole": "primary" }
+    },
+    "then": {
+      "action": "limit",
+      "target": "PageHeader.actions",
+      "limit": {
+        "component": "Button",
+        "propMatch": { "variant": "primary" },
+        "max": 1
+      },
+      "guidance": "Keep a single primary Button in PageHeader.actions; demote secondary actions to secondary."
+    },
+    "check": {
+      "type": "slot_limit",
+      "slot": "PageHeader.actions",
+      "match": { "component": "Button", "propMatch": { "variant": "primary" } },
+      "max": 1
+    },
+    "why": "Competing primary buttons destroy visual hierarchy in page headers.",
+    "cases": {
+      "valid": [
+        {
+          "name": "One primary + one secondary button",
+          "uiIr": {
+            "surface": "html",
+            "nodes": [
+              { "id": "b1", "component": "Button", "slot": "PageHeader.actions", "props": { "variant": "primary" } },
+              { "id": "b2", "component": "Button", "slot": "PageHeader.actions", "props": { "variant": "secondary" } }
+            ]
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "Two primary buttons",
+          "uiIr": {
+            "surface": "html",
+            "nodes": [
+              { "id": "b1", "component": "Button", "slot": "PageHeader.actions", "props": { "variant": "primary" } },
+              { "id": "b2", "component": "Button", "slot": "PageHeader.actions", "props": { "variant": "primary" } }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "ACME-STATE-002",
+    "title": "Overflow button opens DropdownMenu, never ModalDialog",
+    "kind": "state",
+    "status": "approved",
+    "severity": "error",
+    "surfaces": ["figma", "vue", "html"],
+    "scope": {
+      "components": ["Button", "DropdownMenu", "ModalDialog"],
+      "slots": ["PageHeader.actions"]
+    },
+    "when": {
+      "contexts": { "actionRole": "overflow" },
+      "trigger": { "component": "Button", "icon": "ic-more" }
+    },
+    "then": {
+      "action": "require",
+      "target": "DropdownMenu",
+      "allowTargets": ["DropdownMenu"],
+      "forbidTargets": ["ModalDialog"],
+      "guidance": "Overflow icon buttons must open a contextual DropdownMenu, never a blocking ModalDialog."
+    },
+    "check": {
+      "type": "interaction_target",
+      "trigger": { "component": "Button", "icon": "ic-more" },
+      "allowTargets": ["DropdownMenu"],
+      "forbidTargets": ["ModalDialog"]
+    },
+    "why": "Users expect an anchored contextual menu next to an overflow trigger.",
+    "cases": {
+      "valid": [
+        {
+          "name": "Overflow opens DropdownMenu",
+          "uiIr": {
+            "surface": "vue",
+            "nodes": [{ "id": "m1", "component": "Button", "props": { "icon": "ic-more" }, "opens": "DropdownMenu" }]
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "Overflow opens ModalDialog",
+          "uiIr": {
+            "surface": "vue",
+            "nodes": [{ "id": "m2", "component": "Button", "props": { "icon": "ic-more" }, "opens": "ModalDialog" }]
+          }
+        }
+      ]
+    }
+  }
+]

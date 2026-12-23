@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "packId": "acme-ui",
+  "title": "Acme UI Starter Design System",
+  "components": {
+    "Button": {
+      "kind": "primitive",
+      "status": "approved",
+      "aliases": {
+        "figma": ["Acme / Button", "Button"],
+        "vue": ["Button", "AcmeButton"],
+        "html": ["acme-button", "p-button"]
+      },
+      "props": {
+        "variant": { "type": "enum", "values": ["primary", "secondary", "ghost"], "default": "primary" },
+        "iconOnly": { "type": "boolean", "default": false },
+        "icon": { "type": "string" }
+      }
+    },
+    "TextInput": {
+      "kind": "primitive",
+      "status": "approved",
+      "aliases": {
+        "figma": ["Acme / TextInput", "TextInput"],
+        "vue": ["TextInput", "InputText"],
+        "html": ["acme-text-input", "input-text"]
+      },
+      "props": {
+        "readonly": { "type": "boolean", "default": false },
+        "disabled": { "type": "boolean", "default": false }
+      }
+    },
+    "ReadOnlyField": {
+      "kind": "primitive",
+      "status": "approved",
+      "aliases": {
+        "figma": ["Acme / ReadOnlyField", "ReadOnlyField"],
+        "vue": ["ReadOnlyField"],
+        "html": ["acme-readonly-field"]
+      }
+    },
+    "PageHeader": {
+      "kind": "layout",
+      "status": "approved",
+      "aliases": {
+        "figma": ["Acme / PageHeader", "PageHeader"],
+        "vue": ["PageHeader"],
+        "html": ["page-header"]
+      },
+      "slots": ["actions"]
+    },
+    "RadioGroup": {
+      "kind": "primitive",
+      "status": "approved",
+      "aliases": {
+        "figma": ["Acme / RadioGroup"],
+        "vue": ["RadioGroup"],
+        "html": ["radio-group"]
+      }
+    },
+    "Select": {
+      "kind": "primitive",
+      "status": "approved",
+      "aliases": {
+        "figma": ["Acme / Select"],
+        "vue": ["Select"],
+        "html": ["acme-select"]
+      }
+    },
+    "AlertBanner": {
+      "kind": "feedback",
+      "status": "approved",
+      "aliases": {
+        "figma": ["Acme / AlertBanner"],
+        "vue": ["AlertBanner"],
+        "html": ["alert-banner"]
+      },
+      "props": {
+        "severity": { "type": "enum", "values": ["info", "warning", "error", "success"] },
+        "closable": { "type": "boolean", "default": false },
+        "autoDismissMs": { "type": "number" }
+      }
+    },
+    "DropdownMenu": {
+      "kind": "overlay",
+      "status": "approved",
+      "aliases": {
+        "figma": ["Acme / DropdownMenu"],
+        "vue": ["DropdownMenu"],
+        "html": ["dropdown-menu"]
+      }
+    },
+    "ModalDialog": {
+      "kind": "overlay",
+      "status": "approved",
+      "aliases": {
+        "figma": ["Acme / ModalDialog"],
+        "vue": ["ModalDialog"],
+        "html": ["modal-dialog"]
+      }
+    }
+  },
+  "patterns": {
+    "detail-screen": {
+      "title": "Entity detail screen",
+      "typicalSlots": ["PageHeader.actions"]
+    },
+    "form-section": {
+      "title": "Form section"
+    },
+    "approval-screen": {
+      "title": "Approval screen",
+      "typicalSlots": ["PageHeader.actions"]
+    }
+  },
+  "contexts": {
+    "mode": {
+      "type": "enum",
+      "values": ["view", "edit", "create"],
+      "description": "Screen interaction mode"
+    },
+    "actionRole": {
+      "type": "enum",
+      "values": ["primary", "secondary", "utility", "overflow"],
+      "description": "Role of an action control"
+    },
+    "choiceKind": {
+      "type": "enum",
+      "values": ["single", "multiple"],
+      "description": "Single vs multiple choice"
+    },
+    "errorScope": {
+      "type": "enum",
+      "values": ["field", "section", "page"],
+      "description": "Scope of a validation or system error"
+    }
+  }
+}

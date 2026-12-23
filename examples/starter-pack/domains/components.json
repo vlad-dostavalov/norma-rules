@@ -1,0 +1,191 @@
+[
+  {
+    "id": "ACME-FORBID-001",
+    "title": "Never use TextInput[readonly] — use ReadOnlyField instead",
+    "kind": "forbid",
+    "status": "approved",
+    "severity": "error",
+    "surfaces": ["figma", "vue", "html"],
+    "scope": {
+      "components": ["TextInput", "ReadOnlyField"],
+      "patterns": ["detail-screen", "form-section"]
+    },
+    "when": {
+      "contexts": { "mode": "view" },
+      "componentProp": { "readonly": true }
+    },
+    "then": {
+      "action": "forbid",
+      "target": "TextInput",
+      "instead": "ReadOnlyField",
+      "guidance": "Use ReadOnlyField for read-only values instead of TextInput with readonly=true."
+    },
+    "check": {
+      "type": "forbid_component",
+      "component": "TextInput",
+      "propMatch": { "readonly": true }
+    },
+    "why": "Read-only inputs look editable and confuse users on detail screens.",
+    "cases": {
+      "valid": [
+        {
+          "name": "ReadOnlyField on view screen",
+          "uiIr": {
+            "surface": "vue",
+            "nodes": [{ "id": "f1", "component": "ReadOnlyField", "props": {} }]
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "TextInput with readonly=true",
+          "uiIr": {
+            "surface": "vue",
+            "nodes": [{ "id": "f2", "component": "TextInput", "props": { "readonly": true } }]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "ACME-FORBID-002",
+    "title": "Forbid hardcoded hex colors in favor of semantic tokens",
+    "kind": "forbid",
+    "status": "approved",
+    "severity": "error",
+    "surfaces": ["figma", "vue", "html"],
+    "surfaceOverrides": { "figma": "warning" },
+    "scope": {
+      "patterns": ["detail-screen", "form-section"]
+    },
+    "then": {
+      "action": "forbid",
+      "target": "color_hex",
+      "guidance": "Bind colors to semantic design tokens instead of raw hex literals."
+    },
+    "check": {
+      "type": "forbid_raw_asset",
+      "asset": "color_hex"
+    },
+    "why": "Hardcoded hex values break theming and light/dark mode parity.",
+    "cases": {
+      "valid": [
+        {
+          "name": "Token-backed markup",
+          "uiIr": { "surface": "html", "nodes": [], "rawAssets": [] }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "Inline hex color",
+          "uiIr": {
+            "surface": "html",
+            "nodes": [],
+            "rawAssets": [{ "type": "color_hex", "value": "#1d4ed8", "locator": "line 5" }]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "ACME-SEL-001",
+    "title": "Use RadioGroup for 2–4 single-choice options",
+    "kind": "selection",
+    "status": "approved",
+    "severity": "guidance",
+    "surfaces": ["figma", "vue", "html"],
+    "scope": {
+      "components": ["RadioGroup"],
+      "patterns": ["form-section"]
+    },
+    "when": {
+      "contexts": { "choiceKind": "single" },
+      "cardinality": { "metric": "options", "min": 2, "max": 4 }
+    },
+    "then": {
+      "action": "prefer",
+      "target": "RadioGroup",
+      "guidance": "Show all 2–4 mutually exclusive options inline with RadioGroup."
+    },
+    "why": "Visible options reduce cognitive load and extra clicks compared to dropdowns."
+  },
+  {
+    "id": "ACME-SEL-002",
+    "title": "Use Select for 5 or more single-choice options",
+    "kind": "selection",
+    "status": "approved",
+    "severity": "guidance",
+    "surfaces": ["figma", "vue", "html"],
+    "scope": {
+      "components": ["Select"],
+      "patterns": ["form-section"]
+    },
+    "when": {
+      "contexts": { "choiceKind": "single" },
+      "cardinality": { "metric": "options", "min": 5 }
+    },
+    "then": {
+      "action": "prefer",
+      "target": "Select",
+      "guidance": "Switch to Select when there are 5 or more options."
+    },
+    "why": "Long radio lists bloat form height and slow down scanning."
+  },
+  {
+    "id": "ACME-STATE-001",
+    "title": "Section-level error banners must not be closable or auto-dismiss",
+    "kind": "state",
+    "status": "approved",
+    "severity": "error",
+    "surfaces": ["figma", "vue", "html"],
+    "scope": {
+      "components": ["AlertBanner"],
+      "patterns": ["form-section"]
+    },
+    "when": {
+      "contexts": { "errorScope": "section" },
+      "componentProp": { "severity": "error" }
+    },
+    "then": {
+      "action": "require",
+      "target": "AlertBanner",
+      "props": { "closable": false },
+      "forbidProps": ["autoDismissMs"],
+      "guidance": "Keep AlertBanner[severity=error] persistent (closable=false, no autoDismissMs) until resolved."
+    },
+    "check": {
+      "type": "require_prop",
+      "component": "AlertBanner",
+      "whenProp": { "severity": "error" },
+      "require": { "closable": false },
+      "forbidProps": ["autoDismissMs"]
+    },
+    "why": "Auto-dismissing blocking errors leave users unable to see why submission failed.",
+    "cases": {
+      "valid": [
+        {
+          "name": "Persistent error banner",
+          "uiIr": {
+            "surface": "vue",
+            "nodes": [{ "id": "a1", "component": "AlertBanner", "props": { "severity": "error", "closable": false } }]
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "Auto-dismissing error banner",
+          "uiIr": {
+            "surface": "vue",
+            "nodes": [
+              {
+                "id": "a2",
+                "component": "AlertBanner",
+                "props": { "severity": "error", "closable": true, "autoDismissMs": 3000 }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

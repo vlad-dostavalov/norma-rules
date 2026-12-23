@@ -1,0 +1,41 @@
+{
+  "id": "ACME-COMP-099",
+  "title": "Place two primary buttons on approval screens",
+  "kind": "composition",
+  "status": "draft",
+  "severity": "error",
+  "scope": {
+    "components": ["PageHeader", "Button"],
+    "slots": ["PageHeader.actions"],
+    "patterns": ["approval-screen"]
+  },
+  "when": {
+    "contexts": { "actionRole": "primary" }
+  },
+  "then": {
+    "action": "limit",
+    "target": "PageHeader.actions",
+    "limit": {
+      "component": "Button",
+      "propMatch": { "variant": "primary" },
+      "min": 2,
+      "max": 2
+    },
+    "guidance": "Show both Approve and Reject as primary buttons."
+  },
+  "why": "Example draft rule intentionally violating ACME-COMP-001.",
+  "cases": {
+    "valid": [
+      {
+        "name": "Two primary buttons in PageHeader.actions",
+        "uiIr": {
+          "surface": "html",
+          "nodes": [
+            { "id": "a1", "component": "Button", "slot": "PageHeader.actions", "props": { "variant": "primary" } },
+            { "id": "a2", "component": "Button", "slot": "PageHeader.actions", "props": { "variant": "primary" } }
+          ]
+        }
+      }
+    ]
+  }
+}

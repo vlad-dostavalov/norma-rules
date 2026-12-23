@@ -1,0 +1,64 @@
+{
+  "name": "norma-rules",
+  "version": "0.1.0",
+  "description": "Declarative design system rules engine: closed ontology validation, cross-rule conflict detection, cross-surface UI IR auditing (Figma/Vue/HTML), and pack health metrics.",
+  "license": "MIT",
+  "author": "Vladislav Dostavalov <throbbingtorrent@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vlad-dostavalov/norma-rules.git"
+  },
+  "homepage": "https://github.com/vlad-dostavalov/norma-rules#readme",
+  "bugs": {
+    "url": "https://github.com/vlad-dostavalov/norma-rules/issues"
+  },
+  "type": "module",
+  "main": "./dist/engine.js",
+  "types": "./dist/engine.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/engine.d.ts",
+      "import": "./dist/engine.js"
+    },
+    "./src": "./src/engine.ts",
+    "./schemas/ontology": "./schemas/ontology.schema.json",
+    "./schemas/rule": "./schemas/rule.schema.json"
+  },
+  "bin": {
+    "norma-rules": "./bin/norma-rules.mjs"
+  },
+  "files": [
+    "dist",
+    "src",
+    "bin",
+    "schemas",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/engine.test.mjs",
+    "check:example": "node bin/norma-rules.mjs --ontology examples/starter-pack/ontology.json --domains examples/starter-pack/domains --rules examples/starter-pack/rules.json --check",
+    "prepublishOnly": "npm run build && npm test && npm run check:example"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "design-system",
+    "rules-engine",
+    "design-rules",
+    "ontology",
+    "conflict-detection",
+    "ui-ir",
+    "figma",
+    "vue",
+    "html",
+    "ai-agents",
+    "mcp"
+  ]
+}

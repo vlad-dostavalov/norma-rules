@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/vlad-dostavalov/norma-rules/schemas/ontology.v1.schema.json",
+  "title": "Norma Design System Ontology",
+  "description": "Closed vocabulary of canonical UI components, slots, patterns, and context axes for a design system pack.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "packId", "components", "patterns", "contexts"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "packId": { "type": "string", "minLength": 2, "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string" },
+    "components": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "status"],
+        "properties": {
+          "kind": {
+            "enum": ["primitive", "composite", "pattern", "overlay", "feedback", "layout"]
+          },
+          "status": {
+            "enum": ["approved", "candidate", "legacy"]
+          },
+          "aliases": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "figma": { "type": "array", "items": { "type": "string" } },
+              "vue": { "type": "array", "items": { "type": "string" } },
+              "html": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "slots": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$" },
+            "uniqueItems": true
+          },
+          "props": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": { "enum": ["boolean", "enum", "string", "number"] },
+                "values": { "type": "array", "items": { "type": "string" } },
+                "default": { "type": ["string", "number", "boolean", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "patterns": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "typicalSlots": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "contexts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type"],
+        "properties": {
+          "type": { "enum": ["enum", "number", "string"] },
+          "values": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}
