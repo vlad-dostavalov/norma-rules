@@ -25,7 +25,7 @@
     "./schemas/rule": "./schemas/rule.schema.json"
   },
   "bin": {
-    "norma-rules": "./bin/norma-rules.mjs"
+    "norma-rules": "bin/norma-rules.mjs"
   },
   "files": [
     "dist",
